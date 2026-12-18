@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WindGuard AI v0.2 - Industrial Digital Twin wind farm simulation" />
+  <title>WindGuard AI | Digital Twin v0.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">WG</div><div><div class="brand-name">WINDGUARD <span>AI</span></div><div class="brand-sub">INDUSTRIAL DIGITAL TWIN / V0.2</div></div></div>
+      <div class="top-center"><span class="live-dot"></span><span>SIMULATION ONLINE</span><span class="top-sep">/</span><span id="clock">--:--:--</span><span class="top-sep">/</span><span id="mapNameTop">ONSHORE VIETNAM</span></div>
+      <div class="top-right"><span class="connection"><i></i> LOCAL SYSTEM</span><button class="icon-btn" id="helpBtn" title="Hướng dẫn">?</button></div>
+    </header>
+
+    <main class="layout">
+      <section class="viewport-wrap">
+        <div id="viewport"></div>
+        <div class="viewport-top">
+          <div class="view-label"><span class="eyebrow">LIVE DIGITAL TWIN</span><strong id="sceneTitle">ONSHORE WIND FARM</strong><small id="sceneSubtitle">Khu vực mô phỏng · Việt Nam</small></div>
+          <div class="view-tools">
+            <button class="tool-btn active" data-view="orbit">ORBIT</button>
+            <button class="tool-btn" data-view="fpv">FPV</button>
+            <button class="tool-btn" data-view="follow">FOLLOW</button>
+            <button class="tool-btn" id="mapToggle">OFFSHORE ↗</button>
+          </div>
+        </div>
+        <div class="viewport-bottom">
+          <div class="coordinate"><span class="tiny-dot"></span><span id="coords">21.3150° N · 105.8020° E</span></div>
+          <div class="legend"><span><i class="legend-dot turbine"></i>Turbine</span><span><i class="legend-dot drone"></i>Drone</span><span><i class="legend-dot worker"></i>Worker</span><span><i class="legend-dot hazard"></i>Alert</span></div>
+          <div class="scene-hint">DRAG: ORBIT &nbsp;·&nbsp; SCROLL: ZOOM &nbsp;·&nbsp; RIGHT DRAG: PAN</div>
+        </div>
+        <div class="scene-alert" id="sceneAlert"><b>!</b><span id="sceneAlertText">Không có cảnh báo khẩn cấp</span></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel mission-panel">
+          <div class="panel-head"><div><span class="eyebrow">FLIGHT OPERATIONS</span><h2>Drone Command</h2></div><span class="status-pill neutral" id="droneStatus">LANDED</span></div>
+          <div class="drone-summary">
+            <div class="drone-glyph">⌁</div>
+            <div class="drone-meta"><b>WG-DRONE-01</b><small>Quadcopter · Simulation unit</small><div class="battery-line"><span>BATTERY</span><b id="batteryText">96%</b></div><div class="meter"><i id="batteryMeter" style="width:96%"></i></div></div>
+          </div>
+          <label class="field-label" for="targetSelect">MISSION TARGET</label>
+          <select id="targetSelect">
+            <option value="wt1">WT-001 / Blade assembly</option>
+            <option value="wt2">WT-002 / Nacelle</option>
+            <option value="wt3">WT-003 / Tower</option>
+            <option value="worker1">WG-WORKER-014 / Worker</option>
+            <option value="zone">ZONE-03 / Inspection area</option>
+          </select>
+          <div class="button-grid">
+            <button class="btn primary" id="takeoffBtn">↑ TAKEOFF</button><button class="btn" id="gotoBtn">◎ GO TO TARGET</button>
+            <button class="btn" id="hoverBtn">Ⅱ HOVER</button><button class="btn" id="scanBtn">⌕ AUTO SCAN</button>
+            <button class="btn" id="returnBtn">↶ RETURN HOME</button><button class="btn warning" id="landBtn">↓ LAND</button>
+          </div>
+          <div class="mission-foot"><span>EST. FLIGHT TIME</span><b id="flightTime">21 min</b><span class="divider-v"></span><span>LINK</span><b class="green-text">SIMULATED</b></div>
+        </section>
+
+        <section class="panel weather-panel">
+          <div class="panel-head"><div><span class="eyebrow">ENVIRONMENTAL CONTROL</span><h2>Weather Engine</h2></div><span class="status-pill good" id="weatherState">STABLE</span></div>
+          <div class="weather-grid">
+            <div class="weather-cell"><span>WIND SPEED</span><b id="windValue">11.0 <small>m/s</small></b></div>
+            <div class="weather-cell"><span>WIND DIRECTION</span><b id="directionValue">NW 315°</b></div>
+            <div class="weather-cell"><span>RAINFALL</span><b id="rainValue">12 <small>%</small></b></div>
+            <div class="weather-cell"><span>VISIBILITY</span><b id="visibilityValue">10.0 <small>km</small></b></div>
+          </div>
+          <div class="range-row"><label for="windRange">Wind speed</label><output id="windOut">11 m/s</output></div><input id="windRange" type="range" min="0" max="30" value="11">
+          <div class="range-row"><label for="dirRange">Wind direction</label><output id="dirOut">315°</output></div><input id="dirRange" type="range" min="0" max="359" value="315">
+          <div class="range-row"><label for="rainRange">Rain intensity</label><output id="rainOut">12%</output></div><input id="rainRange" type="range" min="0" max="100" value="12">
+          <div class="weather-presets"><button class="chip" id="calmBtn">CALM</button><button class="chip" id="breezyBtn">BREEZY</button><button class="chip" id="stormBtn">STORM</button></div>
+        </section>
+
+        <section class="panel safety-panel">
+          <div class="panel-head"><div><span class="eyebrow">PERSONNEL MONITORING</span><h2>Worker Safety</h2></div><span class="status-pill warning" id="riskStatus">MEDIUM</span></div>
+          <div class="worker-row"><div class="avatar">W</div><div class="worker-info"><b>WG-WORKER-014</b><small>WT-001 · Maintenance team</small></div><span class="risk-dot medium" id="riskDot"></span></div>
+          <div class="risk-message" id="riskMessage">Điều kiện môi trường cần được theo dõi. Cảnh báo chỉ mang tính mô phỏng.</div>
+          <div class="safety-footer"><span>ACTIVE PERSONNEL</span><b>03</b><span>·</span><span>OPEN ALERTS</span><b id="alertCount">01</b></div>
+        </section>
+
+        <section class="panel data-panel">
+          <div class="panel-head"><div><span class="eyebrow">INSPECTION INTELLIGENCE</span><h2>Scan Records</h2></div><span class="count-pill" id="recordCount">00</span></div>
+          <div class="records" id="records"><div class="empty-record">Chưa có bản ghi. Chạy một nhiệm vụ quét mô phỏng.</div></div>
+          <div class="data-actions"><button class="btn small" id="exportBtn">↓ EXPORT JSON</button><button class="btn small" id="clearBtn">CLEAR LOG</button></div>
+          <div class="upload-row"><label class="btn small upload-btn">＋ ADD IMAGE<input type="file" id="imageInput" accept="image/*"></label><span id="uploadName">Ảnh dùng làm dữ liệu thử nghiệm</span></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="footer"><span>WINDGUARD AI v0.2.0</span><span>TRAINING / DEMONSTRATION MODE — NOT FOR REAL FLIGHT OR SAFETY DECISIONS</span><span>LOCAL DATA STORE</span></footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop hidden" id="helpModal"><div class="modal"><button class="modal-close" id="closeHelp">×</button><span class="eyebrow">QUICK START</span><h2>WindGuard AI v0.2</h2><p>Đây là môi trường Digital Twin mô phỏng chạy trong trình duyệt.</p><ol><li>Chọn bản đồ đất liền hoặc ngoài khơi.</li><li>Điều chỉnh gió, hướng gió và lượng mưa.</li><li>Chọn mục tiêu, cất cánh rồi di chuyển drone.</li><li>Chọn Auto Scan để tạo bản ghi kiểm tra minh họa.</li><li>Xuất JSON để tải dữ liệu về laptop.</li></ol><p class="notice">Các kết quả quét, GPS, pin và cảnh báo là dữ liệu giả lập. Ảnh tải lên chưa được AI phân tích; không dùng hệ thống để điều khiển drone thật hoặc thay thế quy trình an toàn.</p></div></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
